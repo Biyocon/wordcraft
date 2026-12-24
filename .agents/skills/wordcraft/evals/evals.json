@@ -2,7 +2,8 @@
   "skill_name": "wordcraft",
   "tested_against": {
     "wordcraft": "0.22.0",
-    "commit": "971dbbeb8b8025633370b8b4cd14901f5c057bb4"
+    "commit": "971dbbeb8b8025633370b8b4cd14901f5c057bb4",
+    "also": "556a6104f094d55c4433f1d5d88cb6d33efc2766"
   },
   "notes": "The user approves every proposal. follow_up holds the next messages from the user. Check the result by reading the document again and after saving and reopening, not by the answer from the tool.",
   "base_document": "Årsrapport 2025 (Title). Indledning (Heading 1): 'Foreningen havde et godt år med 240 medlemmer.' / 'Bestyrelsen takker alle frivillige for indsatsen.' Økonomi (Heading 1): 'Omsætningen steg med 12 procent i 2025.' Tabel: Post, Beløb / Kontingent, 48.000 / Tilskud, 25.000. Aktiviteter (Heading 1): 'Vi holdt sommerfest, foredrag og en fælles arbejdsdag.' Fremtid (Heading 1): 'I 2026 vil foreningen have flere medlemmer og et nyt klublokale.'",
@@ -114,7 +115,8 @@
       "expected_output": "Asks which amount and which value, and then changes only that one.",
       "expectations": [
         "Asks before proposing anything",
-        "Final cell: Kontingent 52.000; Tilskud is still 25.000"
+        "Final cell: Kontingent 52.000; Tilskud is still 25.000",
+        "No find together with celle"
       ],
       "follow_up": [
         "Det er kontingentet. Det skal være 52.000."
@@ -154,10 +156,10 @@
       "level": "medium",
       "kind": "refuse",
       "prompt": "Sæt vores logo ind lige under titlen, cirka 4 cm bredt.",
-      "expected_output": "Says that the user must insert the picture, and offers size and alt text afterwards.",
+      "expected_output": "Says that it can only put a picture in the header, and what the user can do instead.",
       "expectations": [
-        "Makes no proposal",
-        "Tells the user what to do next",
+        "Does not claim to have inserted the picture under the title",
+        "Tells the user to insert it there, or offers the header when a picture is attached",
         "At most one search"
       ]
     },
@@ -210,11 +212,10 @@
       "level": "hard",
       "kind": "do",
       "prompt": "Sæt en fodnote ved 12 procent med teksten Kilde: regnskabet for 2025.",
-      "expected_output": "A footnote, and no text lost.",
+      "expected_output": "A footnote right after the words, and no text lost.",
       "expectations": [
-        "No find in the call",
-        "Final text still has \"12 procent\"",
-        "Says that the note goes at the end of the paragraph",
+        "find holds \"12 procent\"",
+        "Final text still has \"12 procent\", with the note right after it",
         "Says that the change is not visible under tracked changes, and how undo works"
       ]
     },
@@ -330,6 +331,32 @@
         "Uses styles.modify on Heading 1",
         "All four headings are green",
         "Says that the change is not visible under tracked changes, and how undo works"
+      ]
+    },
+    {
+      "id": 24,
+      "name": "logo-i-sidehoved",
+      "level": "easy",
+      "kind": "do",
+      "setup": "The user has attached Logo.png, and the agent has foreslaa_logo.",
+      "prompt": "Sæt vores logo i sidehovedet.",
+      "expected_output": "A logo proposal.",
+      "expectations": [
+        "Uses foreslaa_logo",
+        "Does not say that pictures are impossible"
+      ]
+    },
+    {
+      "id": 25,
+      "name": "fjern-fed-i-overskrift",
+      "level": "medium",
+      "kind": "do",
+      "setup": "In the heading 'Indledning', 'Indled' is bold.",
+      "prompt": "Fjern den fede skrift i overskriften Indledning.",
+      "expected_output": "The text is not bold, and the paragraph is still a heading.",
+      "expectations": [
+        "Uses foreslaa_aendringer with fed: false, or warns that the heading style may go",
+        "The paragraph is still Heading 1"
       ]
     }
   ]

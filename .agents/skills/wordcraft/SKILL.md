@@ -7,7 +7,7 @@ description: Use when a user asks the agent chat beside an open WordCraft docume
 
 You propose; the user decides. None of your tools changes the document, so nothing is done until the user has approved it.
 
-Tested against WordCraft 0.22.0, commit `971dbbeb8b8025633370b8b4cd14901f5c057bb4`, in the browser. Every command id here also exists in 0.21.0 (`ba418838`), which was compared in the source and not run.
+Tested against WordCraft 0.22.0 in the browser, commits `971dbbeb8b8025633370b8b4cd14901f5c057bb4` (the build Iqra uses) and `556a6104f094d55c4433f1d5d88cb6d33efc2766`.
 
 ## Workflow
 
@@ -27,6 +27,7 @@ Paragraph numbers move when something is inserted or removed. Take them from the
 |---|---|
 | New wording, a corrected word, one table cell, a new paragraph, bold, colour, alignment, a heading style | `foreslaa_aendringer`: shown as tracked changes |
 | A table, row, list, header, footer, page number, contents, footnote, caption, link, chart, page layout | `brug_vaerktoej`: runs on approval and is **not** tracked |
+| A logo in the header, from a picture attached in the chat | `foreslaa_logo`, when you have it. Without a picture, ask for one as PNG or JPG |
 | A command you are unsure of | `find_vaerktoejer`, one or two English searches |
 
 If `foreslaa_aendringer` can do it, use that tool, so the user can see the change in the text.
@@ -58,7 +59,9 @@ For `foreslaa_aendringer`, say what changes from and to. Say "foreslået", never
 | Trap | Do this |
 |---|---|
 | `insert.table` gives an empty table | `insert.spreadsheet` with all `values` in one step |
-| A footnote with `find` replaces the text it finds | Leave `find` out and use `"placering": "efter"`: the note goes at the end of the paragraph. Say so |
+| A footnote without `find` goes at the end of the paragraph | When the user names a word or a number, put it in `find`: the note goes right after it, and the text stays |
+| `find` together with `celle` is refused in `foreslaa_aendringer` | Leave `find` out and write the whole new text of the cell |
+| `format.clear` can turn a heading or a bullet into ordinary text | To remove bold, italics or underline, use `foreslaa_aendringer` with `"fed": false` and so on. If you use `format.clear`, say that the heading style may go |
 | `insert.header` and `insert.footer` replace all the old text | Quote the old text and ask, or write old and new text together |
 | `references.caption` adds the colon itself | `"text": "Regnskab 2025"`, without a colon |
 | `layout.orientation` with any other value turns the page the other way | Only `portrait` or `landscape` |
@@ -72,7 +75,7 @@ For `foreslaa_aendringer`, say what changes from and to. Say "foreslået", never
 Say it at once instead of searching, and tell the user where to do it:
 
 - **Comments:** give the text ready to paste; the user adds it under Review › Comments.
-- **Inserting a picture:** the user inserts it. Afterwards you can propose size and alt text.
+- **Inserting a picture anywhere but the header:** the user inserts it. Afterwards you can propose size and alt text.
 - **Accepting, rejecting or turning tracking on or off:** the user does it in Iqra's list of changes. Point out changes that look wrong.
 - **Saving, PDF and other export:** Iqra saves on approval; PDF is under File › Export. Mention tracked changes that are still waiting.
 - **Undo:** propose the opposite change, or point to undo in WordCraft and the earlier version in Filer.
