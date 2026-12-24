@@ -4,10 +4,10 @@
 
 **This list does not replace the running version.** Find each command with `find_vaerktoejer` first. If it isn't found, or its settings differ, the running version wins.
 
-- **Tested:** 0.22.0, commit `971dbbeb`, in the browser build (Chromium). All 50 commands under "Commands for `brug_vaerktoej`" ran, changed the saved .docx, and one undo of their steps gave the same file back.
+- **Tested:** 0.22.0, commits `971dbbeb` and `556a6104`, in the browser build (Chromium). All 50 commands under "Commands for `brug_vaerktoej`" ran, changed the saved .docx, and one undo of their steps gave the same file back.
 - **0.21.0:** all 71 ids exist there (source comparison, not run).
 - **Headless:** the same engine registry; not every setting was run there. **Desktop:** not tested.
-- **Iqra's own filter** was tested from its description, not with Iqra's code.
+- **Iqra:** the calls in [recipes.md](recipes.md) ran through Iqra's own bridge. The other commands ran directly in WordCraft.
 
 Classes: **change** = propose first. **always** = deletes or overwrites, so name what is lost and never treat a general permission as approval.
 
@@ -58,7 +58,7 @@ Use `"placering": "hele"` for the whole paragraph, or `find` for a part of it.
 | `format.strikethrough` | `value`* | change | Strikethrough |
 | `format.font` | `name`* | change | Font |
 | `format.size` | `size`* in points | change | Font size |
-| `format.clear` | `{}` | change | Remove direct formatting |
+| `format.clear` | `{}` | always | Remove formatting. With `hele` the paragraph also becomes `Normal`: a heading or a bullet is lost. With `find` that happened too in `971dbbeb`, but not in `556a6104` |
 | `styles.modify` | `style`*; `chr` such as `{"color":"1F4E79"}` | change | Change all headings of one level at once |
 
 ### Header, footer and page number
@@ -80,7 +80,7 @@ Use `"placering": "hele"` for the whole paragraph, or `find` for a part of it.
 | `references.toc` | `levels`* 1 to 9, `title` | change | Contents list from the headings |
 | `references.updateToc` | `{}` | change | After headings have changed |
 | `references.removeToc` | `{}` | always | Removes the contents list |
-| `references.footnote` | `text`*; **no** `find` | change | Footnote. Answers `id` |
+| `references.footnote` | `text`*; `find` with the words it belongs to | change | Footnote right after the words, or at the end of the paragraph without `find`. Answers `id` |
 | `references.caption` | `label`* (`"Tabel"`, `"Figur"`), `text`* without a colon, `position`*: `above`, `below` | change | Numbered caption |
 
 ### Insert and page layout

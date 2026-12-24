@@ -2,7 +2,7 @@
 
 For developers. The agent doesn't need this file to do its work.
 
-**Source:** the user's description of Iqra at `main`, commit `743f8a1` (2026-12-23). Iqra's code was not read or run here. Statements marked **tested** were run against WordCraft 0.22.0 (`971dbbeb`) in Chromium, with a test copy of the bridge. Iqra ran WordCraft 0.21.0 at that time.
+**Source:** Iqra's code at `main`, commit `b531e2a` (2026-12-24), read and partly run: its Convex functions in the test environment and its bridge, with WordCraft 0.22.0 (`971dbbeb` and `556a6104`) in Chromium. Statements marked **tested** were run. Iqra uses the build from `971dbbeb`. Its page in the browser was not run here.
 
 ## Who does what
 
@@ -32,8 +32,11 @@ The names and fields are Iqra's and stay as they are. The full schemas are in Iq
 |---|---|---|---|
 | `foreslaa_aendringer` | `aendringer` (1 to 40), `udenforMarkering` | A fixed text that proposals are shown, or an error in Danish | On display: `file.setAuthor` with the proposal's mark, `review.trackChanges` on, `select.range`, then `text.insert`, `text.delete`, `para.style`, `format.*` or `para.align` |
 | `brug_vaerktoej` | `afsnit`, `trin` (1 to 10), `begrundelse`, `placering`, `find`, `celle`, `objekt`, `udenforMarkering` | The same | On display: `review.newComment`. On approval: `review.trackChanges` off, `select.range`, one `execute` per step, `review.deleteComment` |
+| `foreslaa_logo` | `billede`, `placering`, `bredde_mm`, `sider`, `begrundelse`. Only there when the user has attached a picture | The same | On approval: the picture is put in each header, untracked. What the header holds stays |
 | `find_vaerktoejer` | `soeg` | Up to 12 of `vaerktoej`, `navn`, `findesUnder`, `indstillinger` | Nothing; searches the stored result of `commands()` |
 | `laeg_plan` | `trin` (1 to 8) | The user's decision | Nothing |
+
+How `brug_vaerktoej` finds the place (**tested**): with `find`, a command that changes text works on the words, and one that puts something in, such as `references.footnote`, works right after them (`placering` `foer`: before them). In a table, `foreslaa_aendringer` takes `celle` without `find`. Several `indsaet` with the same `afsnit` come out in the order they were sent.
 
 Input schema of the step list, as the model sends it:
 
@@ -102,7 +105,8 @@ There is no fixed name. Each proposal gets its own mark, such as `Dokumentagent 
 |---|---|
 | A step fails | All steps are rolled back with `edit.undo`. The user is told why |
 | The text has changed since | The proposal is refused with an explanation |
-| No answer within 30 s | The outcome is **unknown**. Read again before anything is repeated or stored as rejected |
+| No answer within 30 s | The outcome is **unknown**. Read again before anything is repeated. The approval is stored only together with a save, so the proposal stays waiting |
+| Convex refuses the save | The user is told that the file was not saved and can try again. The approvals are kept for the next save |
 | The connection is lost | The proposal stays waiting in Convex; its mark finds it in the document after reopening |
 | WordCraft isn't drawn (hidden tab) | Calls wait. Keep the proposal waiting; don't send it twice |
 | Undo | No tool for the agent. The user undoes in WordCraft or takes an earlier version in Filer |
@@ -117,57 +121,20 @@ Open the lock on timeout, but don't treat the change as failed. **Tested:** when
 
 | Requirement | Iqra today | Status |
 |---|---|---|
-| Few and clear tools | Four | Meets it |
+| Few and clear tools | Four, and `foreslaa_logo` when a picture is attached | Meets it |
 | No free `request` or `execute` | Fixed methods, `tools.js` checked twice | Meets it |
 | Own name per proposal, the user's name restored | Mark per proposal, `keeping()` | Meets it |
 | Text shown as tracked changes | Yes | Meets it |
-| Rollback of failed steps | `edit.undo` down to the earlier depth | Meets it, except at a full undo list (proposal 2) |
-| Lock during a change | `inert` | Not enough (proposal 1) |
-| Untracked changes always approved on their own, and marked as untracked | A card with `begrundelse`; "write directly" approves at once | Not met (proposals 3 and 4) |
-| Unknown outcome after a timeout | Not described | To be checked |
-| A file that can't be stored | Not described | To be checked |
+| Rollback of failed steps | `edit.undo` down to the earlier depth. Refused when fewer than 40 of WordCraft's 500 undo steps are left | Meets it |
+| Lock during a change | `inert`, the focus moved out, and key presses dropped | Meets it |
+| Untracked changes and deletions always approved on their own | `alwaysAsks`, also with "write directly" | Meets it |
+| The user sees that a change isn't tracked | A fixed line on every such card | Meets it |
+| Words are not lost when something is put in | The cursor is put beside them (`putsIn`) | Meets it |
 
-## Proposed changes to the bridge
+The four changes this file proposed on 2026-12-23 are all built. There are no open proposals.
 
-Four, each with a clear gain. Everything else can stay.
+## When WordCraft gets a new build
 
-### 1. Move the focus when the document is locked
-
-**Problem (tested):** if the cursor is already in WordCraft, `inert` on the frame doesn't stop the keyboard. Four of four letters typed after `inert` ended up in the document, in both of two attempts. In a proposal they would come under the agent's mark.
-
-**Change:** move the focus out in the same step, for example to a visible "Agenten arbejder" field in the bridge, or call `blur()` on the frame. Give the focus back afterwards.
-
-**Gain (tested):** no letters got through, and the user could go on typing without clicking.
-
-### 2. Don't rely on the undo depth when the list is full
-
-**Problem (tested):** the list stops at 500 steps. A change and a failed step at 500 left the depth at 500, so "undo until the depth is as before" undid nothing, and the damaged text stayed. A text proposal uses about five steps, so a long session can get there.
-
-**Change:** refuse to run steps when `edit.undoHistory` gives a depth close to 500 (for example 480 or more), and ask the user to close and reopen the document.
-
-**Gain:** a failed proposal can't leave half a change behind.
-
-### 3. Let "write directly" stop at commands and deletions
-
-**Problem:** "write directly" approves at once. A single `brug_vaerktoej` needs no plan, so an untracked change can happen without anyone having approved it. That conflicts with the user's decision that such changes are always approved on their own.
-
-**Change:** with "write directly", still ask for approval of `brug_vaerktoej` and `slet`.
-
-**Gain:** what can't be seen in the text has always been seen by a person.
-
-### 4. Let the panel say that a change is not tracked
-
-**Problem (tested):** without the skill, the agent mentioned it in 0 of 18 `brug_vaerktoej` proposals. With the skill it did in 17 of 17, but a model can still forget it.
-
-**Change:** a fixed text on every `brug_vaerktoej` card: "Kan ikke ses under spor ændringer. Kan fortrydes i WordCraft, men fortryd fjerner også det, der er rettet bagefter."
-
-**Gain:** the information is always there and doesn't depend on the model.
-
-## To check in Iqra
-
-These may already be handled. They are questions, not proposals.
-
-- What is stored for a proposal when `window.wordcraft` answers "did not answer within 30 s"?
-- What does the user see if Convex can't store the bytes from `wordcraft:save`? WordCraft has by then marked the document as saved (**tested**).
-- When `brug_vaerktoej` has both `find` and `placering`, is the text selected, or is the cursor put before or after it? With `references.footnote`, a selection is replaced (**tested**).
-- In which order do several `indsaet` at the same place come out?
+- New commands reach the agent by ribbon tab. Check whether `putsIn` and `standsAlone` in `tools.js` cover the ones that insert something.
+- Run the recipes through the bridge again, and change the commit in the skill.
+- From `556a6104` on, `format.clear` on some words leaves the paragraph's style alone.

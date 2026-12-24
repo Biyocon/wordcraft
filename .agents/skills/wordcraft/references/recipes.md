@@ -1,6 +1,6 @@
 # Recipes
 
-Every call was run against WordCraft 0.22.0 (`971dbbeb`) in the browser, through a test copy of Iqra's four tools. Paragraph numbers are examples: take yours from the newest snapshot.
+Every call was run against WordCraft 0.22.0 (`971dbbeb` and `556a6104`) in the browser, through Iqra's own tools and bridge (`b531e2a`). Paragraph numbers are examples: take yours from the newest snapshot.
 
 "Message part 2 and 3" means the two fixed sentences in SKILL.md, "Message form". They are shortened to `…` here; write them out.
 
@@ -61,10 +61,10 @@ Table after paragraph 9:
 
 An empty paragraph follows the table. That is normal.
 
-One cell:
+One cell. `tekst` is the whole new text of the cell; `find` is refused here:
 
 ```json
-{"aendringer":[{"handling":"ret","afsnit":7,"celle":{"raekke":2,"kolonne":2},"find":"48.000","tekst":"52.000"}]}
+{"aendringer":[{"handling":"ret","afsnit":7,"celle":{"raekke":2,"kolonne":2},"tekst":"52.000"}]}
 ```
 
 New row with content takes two turns:
@@ -75,7 +75,7 @@ New row with content takes two turns:
    {"afsnit":7,"celle":{"raekke":3,"kolonne":1},"trin":[{"vaerktoej":"table.insertRowBelow","indstillinger":{}}],"begrundelse":"Tilføjer en tom række nederst i tabellen. …"}
    ```
 
-2. Say: "Når du har godkendt rækken, så skriv 'fortsæt', så foreslår jeg teksten." In the next turn, fill in the cells in one call, with no `find`, since the cells are empty:
+2. Say: "Når du har godkendt rækken, så skriv 'fortsæt', så foreslår jeg teksten." In the next turn, fill in the cells in one call:
 
    ```json
    {"aendringer":[{"handling":"ret","afsnit":7,"celle":{"raekke":4,"kolonne":1},"tekst":"I alt"},{"handling":"ret","afsnit":7,"celle":{"raekke":4,"kolonne":2},"tekst":"73.000"}]}
@@ -89,7 +89,7 @@ A new column works the same way, with `table.insertColumnRight`. Check totals yo
 
 There is no list style, so a new list takes two turns:
 
-1. `laeg_plan`, then one `foreslaa_aendringer` with an `indsaet` per item. Items inserted at the same place can come out in reverse order: the test copy did that, and Iqra's own order is not confirmed. Read the order in the snapshot.
+1. `laeg_plan`, then one `foreslaa_aendringer` with an `indsaet` per item. Give them the same `afsnit`, in the order they should stand.
 2. When they are approved, `laeg_plan` and one `brug_vaerktoej` per item, with the numbers from the new snapshot:
 
    ```json
@@ -124,11 +124,13 @@ Update after a heading has changed: `references.updateToc` with `{}`, with a lin
 
 ## 7. Footnote, caption and link
 
-Footnote at the end of the paragraph. Never use `find`; it replaces the text:
+Footnote right after "12 procent":
 
 ```json
-{"afsnit":6,"placering":"efter","trin":[{"vaerktoej":"references.footnote","indstillinger":{"text":"Kilde: regnskabet for 2025"}}],"begrundelse":"Sætter en fodnote sidst i afsnittet om omsætningen. …"}
+{"afsnit":6,"find":"12 procent","placering":"efter","trin":[{"vaerktoej":"references.footnote","indstillinger":{"text":"Kilde: regnskabet for 2025"}}],"begrundelse":"Sætter en fodnote lige efter '12 procent'. …"}
 ```
+
+Without `find`, the note goes at the end of the paragraph. Say which of the two you proposed.
 
 Caption over a table. This gives "Tabel 1: Regnskab 2025":
 
@@ -144,7 +146,7 @@ Link on a word that is already there:
 
 Use only an address the user gave.
 
-**Check:** the paragraph still has all its text.
+**Check:** the paragraph still has all its text, and the footnote is in the snapshot.
 
 ## 8. Search and replace
 
@@ -160,7 +162,15 @@ If the snapshot is cut off, say that you have only covered the part you can see.
 
 ## 9. Pictures
 
-You can't insert one. Say: "Jeg kan ikke indsætte billedet herfra. Sæt det ind under titlen, og skriv 'fortsæt', så foreslår jeg bredden og en alternativ tekst."
+**A logo in the header.** When the user has attached a picture and you have `foreslaa_logo`:
+
+```json
+{"billede":1,"placering":"hoejre","bredde_mm":40,"sider":"alle","begrundelse":"Sætter logoet til højre i sidehovedet på alle sider. …"}
+```
+
+What the header already holds stays. No picture yet: "Vedhæft logoet som PNG eller JPG her i chatten, så foreslår jeg det i sidehovedet."
+
+**Anywhere else** you can't insert one. Say: "Jeg kan ikke indsætte billedet herfra. Sæt det ind under titlen, og skriv 'fortsæt', så foreslår jeg bredden og en alternativ tekst."
 
 Afterwards, 4 cm wide with alt text:
 

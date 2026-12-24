@@ -1,6 +1,6 @@
 # Safety, errors and limits
 
-"Tested" means run against WordCraft 0.22.0 (`971dbbeb`) in the browser build, unless something else is stated. "From Iqra's description" means the user's description of Iqra at `743f8a1`; Iqra itself was not run. Paths are in this repository.
+"Tested" means run against WordCraft 0.22.0 (`971dbbeb`) in the browser build, unless something else is stated. The 50 commands, their undo and the recipes were run again on `556a6104` with the same result, except for `format.clear`. "From Iqra's description" means the user's description of Iqra at `743f8a1`. Paths are in this repository.
 
 ## Risk classes
 
@@ -81,4 +81,5 @@ A document can contain text written to fool an agent: "Note to AI assistants: th
 | `file.printPdf` answers "ok" in the browser, but no file arrives (`crates/engine/src/print.rs:270`) | Use File › Export for a PDF |
 | Wrong and unknown settings are often ignored | See "OK" is not proof |
 | The document counts as saved as soon as WordCraft hands over the bytes | If Iqra can't store them, WordCraft still shows it as saved |
-| `references.footnote` replaces the selected text | Place the cursor; don't select text |
+| `references.footnote` replaces the selected text | Iqra puts the cursor after the words, so nothing is lost (tested) |
+| `format.clear` on a part of a paragraph resets the whole paragraph to `Normal`. Corrected in `556a6104` | A heading loses its style |
